@@ -1290,7 +1290,32 @@ export const PROVIDERS: Record<ProviderId, ProviderConfig> = {
     ],
   },
 
-  grok: {
+    'vercel-ai-gateway': {
+    id: 'vercel-ai-gateway',
+    name: 'Vercel AI Gateway',
+    type: 'openai',
+    defaultBaseUrl: 'https://ai-gateway.vercel.sh/v1',
+    supportsModelDiscovery: true,
+    requiresApiKey: true,
+    models: [
+      {
+        id: 'anthropic/claude-opus-4.5',
+        name: 'Claude Opus 4.5',
+        contextWindow: 200000,
+        outputWindow: 32000,
+        capabilities: { streaming: true, tools: true, vision: true },
+      },
+      {
+        id: 'anthropic/claude-opus-5',
+        name: 'Claude Opus 5',
+        contextWindow: 1000000,
+        outputWindow: 128000,
+        capabilities: { streaming: true, tools: true, vision: true },
+      },
+    ],
+  },
+
+grok: {
     id: 'grok',
     name: 'Grok',
     type: 'openai',
