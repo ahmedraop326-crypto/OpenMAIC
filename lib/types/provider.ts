@@ -1,4 +1,4 @@
-F/**
+/**
  * AI Provider Type Definitions
  */
 
@@ -19,7 +19,7 @@ export type BuiltInProviderId =
   | 'glm'
   | 'siliconflow'
   | 'doubao'
-  | 'openrouter'
+  | 'openrouter'  | 'vercel-ai-gateway'
   | 'grok'
   | 'tencent-hunyuan'
   | 'xiaomi'
