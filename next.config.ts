@@ -79,7 +79,9 @@ const nextConfig: NextConfig = {
     // Render's free instance has limited memory; fewer static-generation
     // workers avoid an out-of-memory failure during `next build`.
     cpus: 2,
-    proxyClientMaxBodySize: '200mb',
+        // Limit static-generation workers for Render's memory-constrained instance.
+    cpus: 2,
+proxyClientMaxBodySize: '200mb',
   },
   async headers() {
     const extraAncestors = process.env.ALLOWED_FRAME_ANCESTORS?.trim();
