@@ -64,7 +64,7 @@ jobs:
           
           push: true
           
-          tags: ghcr.io/${{ github.repository }}:latest
+          tags: ghcr.io/ahmedraop326-crypto/openmaic:latest
           
           build-args: |
           
