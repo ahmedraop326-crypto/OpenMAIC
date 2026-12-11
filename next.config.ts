@@ -28,11 +28,7 @@ const nextConfig: NextConfig = {
       
       'lib/server/agent-runtime/import-pptx-worker.mjs',
       
-      'skills/openmaic/**',
-      
-      'skills/agent-runtime/**',
-      
-      'skills/classroom/**',
+      'skills/openmaic/**', 'skills/agent-runtime/**', 'skills/classroom/**',
       
       'node_modules/undici/**',
       
@@ -52,37 +48,21 @@ const nextConfig: NextConfig = {
   
   serverExternalPackages: [
     
-    '@earendil-works/pi-ai',
+    '@earendil-works/pi-ai', '@earendil-works/pi-agent-core', '@openmaic/generation',
     
-    '@earendil-works/pi-agent-core',
-    
-    '@openmaic/generation',
-    
-    '@aws-sdk/client-s3',
-    
-    '@aws-sdk/s3-request-presigner',
-    
-    '@napi-rs/canvas',
+    '@aws-sdk/client-s3', '@aws-sdk/s3-request-presigner', '@napi-rs/canvas',
     
   ],
   
   allowedDevOrigins: [
     
-    'localhost',
-    
-    '127.0.0.1',
+    'localhost', '127.0.0.1',
     
     ...(process.env.OPENMAIC_DEV_ORIGINS ?? '').split(',').map((origin) => origin.trim()).filter(Boolean),
     
   ],
   
-  experimental: {
-    
-    cpus: 2,
-    
-    proxyClientMaxBodySize: '200mb',
-    
-  },
+  experimental: { cpus: 1, proxyClientMaxBodySize: '200mb' },
   
   async headers() {
     
@@ -92,45 +72,27 @@ const nextConfig: NextConfig = {
     
     return [
       
-      {
+      { source: '/vendor/interactive/:path*', headers: [
         
-        source: '/vendor/interactive/:path*',
+        { key: 'Access-Control-Allow-Origin', value: '*' },
         
-        headers: [
-          
-          { key: 'Access-Control-Allow-Origin', value: '*' },
-          
-          { key: 'Cache-Control', value: 'public, max-age=31536000, immutable' },
-          
-        ],
+        { key: 'Cache-Control', value: 'public, max-age=31536000, immutable' },
         
-      },
+      ] },
       
-      {
+      { source: '/(.*)', headers: [
         
-        source: '/(.*)',
+        ...(!extraAncestors ? [{ key: 'X-Frame-Options', value: 'SAMEORIGIN' }] : []),
         
-        headers: [
-          
-          ...(!extraAncestors ? [{ key: 'X-Frame-Options', value: 'SAMEORIGIN' }] : []),
-          
-          { key: 'Content-Security-Policy', value: `frame-ancestors ${frameAncestors}` },
-          
-        ],
+        { key: 'Content-Security-Policy', value: `frame-ancestors ${frameAncestors}` },
         
-      },
+      ] },
       
-      {
+      { source: '/logos/:path*', headers: [
         
-        source: '/logos/:path*',
+        { key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' },
         
-        headers: [
-          
-          { key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' },
-          
-        ],
-        
-      },
+      ] },
       
     ];
     
@@ -142,37 +104,27 @@ const nextConfig: NextConfig = {
 
 const PI_CHAT_FLAG_VALUES_STILL_ACCEPTED = new Set(['', 'true', '1']);
 
-
-
 export default function config(phase: string): NextConfig {
   
   const piChatFlag = process.env.NEXT_PUBLIC_PI_CHAT_ENABLED;
   
-  if (
-    
-    phase === PHASE_PRODUCTION_BUILD &&
-    
-    piChatFlag !== undefined &&
-    
-    !PI_CHAT_FLAG_VALUES_STILL_ACCEPTED.has(piChatFlag)
-    
-  ) {
+  if (phase === PHASE_PRODUCTION_BUILD && piChatFlag !== undefined && !PI_CHAT_FLAG_VALUES_STILL_ACCEPTED.has(piChatFlag)) {
     
     throw new Error(
       
       `NEXT_PUBLIC_PI_CHAT_ENABLED is set to ${JSON.stringify(piChatFlag)}, but the legacy ` +
       
-        'director-graph classroom chat has been removed and this variable can no longer ' +
+      'director-graph classroom chat has been removed and this variable can no longer ' +
       
-        'select it. Remove NEXT_PUBLIC_PI_CHAT_ENABLED, then select a model that supports ' +
+      'select it. Remove NEXT_PUBLIC_PI_CHAT_ENABLED, then select a model that supports ' +
       
-        'tool calling for Classroom (Settings → Course Model Config, or the `classroom` ' +
+      'tool calling for Classroom (Settings → Course Model Config, or the `classroom` ' +
       
-        'slot in openmaic.yml and the `llm` slot it inherits from). For Gemini, use the ' +
+      'slot in openmaic.yml and the `llm` slot it inherits from). For Gemini, use the ' +
       
-        'native `google` preset. If the model configuration is managed by an administrator, ' +
+      'native `google` preset. If the model configuration is managed by an administrator, ' +
       
-        'ask them to make this change.',
+      'ask them to make this change.',
       
     );
     
@@ -181,29 +133,6 @@ export default function config(phase: string): NextConfig {
   return nextConfig;
   
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
